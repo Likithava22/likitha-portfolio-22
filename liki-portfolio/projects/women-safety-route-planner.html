@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Women's Safety Route Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root{
+    --pink:#FF5C8A; --pink-deep:#E63E72; --pink-light:#FFE3EE;
+    --purple:#7C4DFF; --purple-deep:#5E2FE0; --purple-light:#EFE8FF;
+    --ink:#241832; --muted:#8B7B99; --faint:#B9AFC7;
+    --bg:#FFFFFF; --surface:#FBF8FD; --line:#F0E9F5;
+    --green:#2FBF71; --green-light:#E4F9EE;
+    --amber:#FFA726; --amber-light:#FFF3E0;
+    --red:#FF4757; --red-light:#FFE6E9;
+    --gradient:linear-gradient(135deg,#FF5C8A 0%,#7C4DFF 100%);
+    --gradient-soft:linear-gradient(135deg,#FFE3EE 0%,#EFE8FF 100%);
+    --radius-lg:28px; --radius-md:18px; --radius-sm:12px;
+    --font-display:'Fredoka',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace;
+    --shadow-card:0 10px 30px -12px rgba(124,77,255,0.25);
+    --shadow-soft:0 4px 14px -6px rgba(36,24,50,0.12);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:var(--font-body);
+    background:radial-gradient(circle at 15% 10%, #FFE9F1 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #EDE6FF 0%, transparent 45%), #F6F2F9;
+    min-height:100vh; display:flex; align-items:flex-start; justify-content:center;
+    padding:28px 16px 60px; color:var(--ink);
+  }
+  .stage{ display:flex; flex-direction:column; align-items:center; gap:18px; width:100%; max-width:420px; }
+  .brand-row{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:600; font-size:14px; color:var(--purple-deep); letter-spacing:.2px; text-align:center;}
+  .brand-row .dot{width:7px;height:7px;border-radius:50%; background:var(--gradient); flex-shrink:0;}
+
+  .phone{ position:relative; width:100%; max-width:390px; height:min(800px, 84vh); background:#0F0A16; border-radius:46px; padding:12px;
+    box-shadow:0 30px 60px -20px rgba(36,24,50,0.45), 0 0 0 1px rgba(36,24,50,0.06); }
+  .screen{ position:relative; width:100%; height:100%; background:var(--bg); border-radius:34px; overflow:hidden; display:flex; flex-direction:column; }
+  .notch{ position:absolute; top:0; left:50%; transform:translateX(-50%); width:120px; height:26px; background:#0F0A16; border-radius:0 0 18px 18px; z-index:500; }
+  .status-bar{ display:flex; align-items:center; justify-content:space-between; padding:14px 26px 6px; font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--ink); flex-shrink:0; }
+  .home-indicator{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:120px; height:4px; border-radius:4px; background:rgba(36,24,50,0.18); z-index:500; }
+  .view{ flex:1; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; display:flex; flex-direction:column; }
+  .view::-webkit-scrollbar{display:none;}
+
+  .proto-nav{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:390px; }
+  .proto-nav button{ font-family:var(--font-body); font-size:11.5px; font-weight:600; color:var(--muted); background:#fff; border:1px solid var(--line); padding:7px 11px; border-radius:100px; cursor:pointer; transition:.15s; }
+  .proto-nav button.active{ background:var(--gradient); color:#fff; border-color:transparent; box-shadow:var(--shadow-soft);}
+  .proto-nav button:hover{ border-color:var(--purple); }
+  .proto-caption{ font-size:11px; color:var(--faint); text-align:center; max-width:340px; line-height:1.5;}
+
+  .px{ padding-left:22px; padding-right:22px; }
+  .topbar{ display:flex; align-items:center; gap:12px; padding:6px 22px 14px; flex-shrink:0; }
+  .topbar h1{ font-family:var(--font-display); font-size:19px; margin:0; font-weight:600; }
+  .iconbtn{ width:36px; height:36px; border-radius:12px; border:1px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; color:var(--ink); }
+  .iconbtn:active{ transform:scale(.94); }
+  .spacer{ flex:1; }
+
+  .btn{ font-family:var(--font-body); font-weight:700; font-size:14.5px; border:none; cursor:pointer; border-radius:100px; padding:14px 20px; display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .12s ease, box-shadow .12s ease; }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{ background:var(--gradient); color:#fff; box-shadow:0 10px 22px -8px rgba(124,77,255,0.55); }
+  .btn-outline{ background:#fff; color:var(--purple-deep); border:1.6px solid var(--purple-light); }
+  .btn-ghost{ background:var(--surface); color:var(--ink); }
+  .btn-block{ width:100%; }
+  .btn-sm{ padding:10px 14px; font-size:12.5px; border-radius:100px; }
+  .btn:disabled{ opacity:.42; cursor:not-allowed; }
+
+  .card{ background:#fff; border:1px solid var(--line); border-radius:var(--radius-md); padding:16px; }
+  .chip{ font-size:12.5px; font-weight:600; padding:8px 13px; border-radius:100px; background:var(--surface); border:1.4px solid var(--line); color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer; flex-shrink:0; transition:.15s; }
+  .chip.active{ background:var(--purple-light); border-color:var(--purple); color:var(--purple-deep); }
+
+  .field-label{ font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:7px; display:block;}
+  .input-wrap{ position:relative; }
+  .input-row{ display:flex; align-items:center; gap:10px; background:var(--surface); border:1.4px solid var(--line); border-radius:var(--radius-sm); padding:13px 14px; }
+  .input-row input{ border:none; background:transparent; outline:none; font-family:var(--font-body); font-size:14px; color:var(--ink); width:100%; font-weight:500; }
+  .input-row input::placeholder{ color:var(--faint); }
+  .input-row.focused{ border-color:var(--purple); }
+  .locbtn{ flex-shrink:0; width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--purple-deep); }
+  .suggest-box{ position:absolute; top:calc(100% + 6px); left:0; right:0; background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm); box-shadow:var(--shadow-card); z-index:600; max-height:190px; overflow-y:auto; display:none; }
+  .suggest-item{ padding:11px 13px; font-size:12.5px; font-weight:500; cursor:pointer; border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:flex-start; }
+  .suggest-item:last-child{ border-bottom:none; }
+  .suggest-item:hover, .suggest-item.hl{ background:var(--surface); }
+  .suggest-empty{ padding:12px 13px; font-size:12px; color:var(--faint); }
+
+  .ring-wrap{ position:relative; flex-shrink:0; }
+  .ring-wrap svg{ transform:rotate(-90deg); }
+  .ring-wrap .track{ fill:none; stroke:var(--line); stroke-width:5; }
+  .ring-wrap .prog{ fill:none; stroke-width:5; stroke-linecap:round; transition:stroke-dasharray .6s ease; }
+  .ring-num{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; font-size:14px; }
+
+  .map-panel{ position:relative; margin:0 22px 14px; border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--line); flex-shrink:0; background:var(--surface); }
+  .map-el{ width:100%; height:100%; }
+  .map-tag{ position:absolute; top:10px; left:10px; background:rgba(255,255,255,.94); backdrop-filter:blur(4px); padding:5px 10px; border-radius:100px; font-size:10.5px; font-weight:700; color:var(--purple-deep); display:flex; align-items:center; gap:5px; box-shadow:var(--shadow-soft); z-index:450; }
+  .map-legend{ position:absolute; bottom:10px; left:10px; right:10px; background:rgba(255,255,255,.94); backdrop-filter:blur(4px); border-radius:12px; padding:8px 10px; font-size:10px; font-weight:600; color:var(--muted); display:flex; gap:10px; z-index:450; flex-wrap:wrap;}
+  .map-legend span{ display:flex; align-items:center; gap:5px; }
+  .map-legend i{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .taploc-toggle{ position:absolute; top:10px; right:10px; z-index:450; display:flex; background:rgba(255,255,255,.94); border-radius:100px; padding:3px; box-shadow:var(--shadow-soft); }
+  .taploc-toggle button{ border:none; background:transparent; font-size:10.5px; font-weight:700; padding:6px 10px; border-radius:100px; cursor:pointer; color:var(--muted); font-family:var(--font-body);}
+  .taploc-toggle button.on{ background:var(--gradient); color:#fff; }
+  .loading-overlay{ position:absolute; inset:0; background:rgba(255,255,255,.85); z-index:600; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+  .spinner{ width:30px; height:30px; border-radius:50%; border:3px solid var(--purple-light); border-top-color:var(--purple); animation:spin .8s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+
+  .section-title{ font-family:var(--font-display); font-weight:600; font-size:15.5px; margin:0 0 10px; padding:0 22px; }
+  .subtle{ color:var(--muted); font-size:12.5px; line-height:1.5; }
+  .banner{ margin:0 22px 12px; padding:10px 12px; border-radius:var(--radius-sm); font-size:11.5px; font-weight:600; display:flex; gap:8px; align-items:center; }
+  .banner-night{ background:#241832; color:#F1E9FF; }
+  .banner-warn{ background:var(--amber-light); color:#8A5300; }
+
+  .badge{ font-size:10px; font-weight:800; letter-spacing:.3px; padding:4px 9px; border-radius:100px; text-transform:uppercase; white-space:nowrap;}
+  .badge-green{ background:var(--green-light); color:#1D8F55; }
+  .badge-amber{ background:var(--amber-light); color:#B5730A; }
+  .badge-red{ background:var(--red-light); color:#C81E2E; }
+  .badge-purple{ background:var(--purple-light); color:var(--purple-deep); }
+
+  .sos-float{ position:absolute; right:16px; bottom:80px; z-index:400; width:58px; height:58px; border-radius:50%; background:linear-gradient(145deg,#FF6B6B,#E63946); color:#fff; border:none; font-family:var(--font-display); font-weight:700; font-size:12px; box-shadow:0 10px 24px -6px rgba(230,57,70,.6); cursor:pointer; display:flex; align-items:center; justify-content:center; letter-spacing:.4px; animation:pulse-sos 2.2s infinite; }
+  @keyframes pulse-sos{ 0%{ box-shadow:0 10px 24px -6px rgba(230,57,70,.6), 0 0 0 0 rgba(230,57,70,.45);} 70%{ box-shadow:0 10px 24px -6px rgba(230,57,70,.6), 0 0 0 14px rgba(230,57,70,0);} 100%{ box-shadow:0 10px 24px -6px rgba(230,57,70,.6), 0 0 0 0 rgba(230,57,70,0);} }
+
+  .bottom-tabs{ display:flex; border-top:1px solid var(--line); background:#fff; flex-shrink:0; padding:8px 10px 4px; }
+  .tab{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; cursor:pointer; color:var(--faint); font-size:10px; font-weight:700; }
+  .tab.active{ color:var(--purple-deep); }
+
+  .fade-in{ animation:fadein .25s ease; }
+  @keyframes fadein{ from{opacity:0} to{opacity:1} }
+  .divider{ height:1px; background:var(--line); margin:14px 22px; flex-shrink:0; }
+
+  .contact-row{ display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--line); border-radius:var(--radius-sm); margin-bottom:10px; background:#fff; }
+  .avatar{ width:40px; height:40px; border-radius:50%; background:var(--gradient-soft); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:600; color:var(--purple-deep); font-size:15px; flex-shrink:0; }
+  .toggle{ width:38px; height:22px; border-radius:100px; background:var(--line); position:relative; cursor:pointer; flex-shrink:0; transition:.2s; }
+  .toggle.on{ background:var(--green); }
+  .toggle .knob{ position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .toggle.on .knob{ left:18px; }
+
+  .log-item{ display:flex; gap:10px; padding:9px 0; }
+  .log-dot{ width:8px; height:8px; border-radius:50%; background:var(--purple); margin-top:5px; flex-shrink:0; }
+  .log-time{ font-family:var(--font-mono); font-size:10.5px; color:var(--faint); }
+  .log-text{ font-size:12.5px; color:var(--ink); font-weight:500; }
+
+  .leaflet-container{ font-family:var(--font-body); }
+  .lp-pin{ display:flex; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="brand-row"><span class="dot"></span> WOMEN'S SAFETY ROUTE PLANNER — HACKATHON PROTOTYPE (LIVE MAP + REAL ROUTING)</div>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"></div>
+      <div id="app" class="view"></div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+
+  <div class="proto-nav" id="protoNav"></div>
+  <div class="proto-caption">Runs on real OpenStreetMap data: live geocoding search, real road-network routing (OSRM) and real street names. Safety scores overlay a demo lighting/traffic/incident dataset — in production this connects to municipal or crowd-sourced safety-data APIs.</div>
+</div>
+
+<script>
+/* ============================= STATE ============================= */
+const state = {
+  screen:'splash',
+  from:{ label:'', lat:null, lng:null },
+  to:{ label:'', lat:null, lng:null },
+  mode:'bike',
+  tapTarget:'from',
+  loadingRoutes:false,
+  routeError:null,
+  routes:[],
+  selectedRouteId:null,
+  contacts:[
+    { name:'Mom', phone:'+91 98765 43210', relation:'Mother', on:true },
+    { name:'Sister', phone:'+91 91234 56789', relation:'Sister', on:true },
+    { name:'Best Friend', phone:'+91 99887 66554', relation:'Friend', on:false },
+  ],
+  cameFromRoutes:false,
+  segmentIndex:0,
+  log:[],
+  timerHandle:null,
+  progressPct:0,
+  traveledM:0,
+  alertShown:false,
+  sosConfirming:false,
+  sosSent:false,
+  riskZones:[],
+};
+
+const screens = ['splash','home','routes','contacts','tracking','alerts','sos','summary'];
+const screenLabels = { splash:'1 · Splash', home:'2 · Home', routes:'3 · Route Compare', contacts:'4 · Trusted Contacts',
+  tracking:'5 · Live Tracking', alerts:'6 · Safety Alert', sos:'7 · SOS', summary:'8 · Summary' };
+
+/* ============================= MAP INSTANCES ============================= */
+let homeMap=null, homeMarkers={from:null,to:null}, homeClickHandlerBound=false;
+let routesMap=null, routesLayer=null;
+let trackingMap=null, trackingMarker=null, trackingPolyline=null;
+
+function destroyMaps(){
+  if(homeMap){ homeMap.remove(); homeMap=null; homeMarkers={from:null,to:null}; }
+  if(routesMap){ routesMap.remove(); routesMap=null; routesLayer=null; }
+  if(trackingMap){ trackingMap.remove(); trackingMap=null; trackingMarker=null; trackingPolyline=null; }
+}
+
+function go(screen){
+  clearJourneyTimer();
+  destroyMaps();
+  state.screen = screen;
+  render();
+}
+
+/* ============================= ICONS ============================= */
+function icon(name, size=18, stroke='currentColor'){
+  const paths = {
+    back:`<path d="M15 18l-6-6 6-6" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    shield:`<path d="M12 2l7 3v6c0 5-3.4 8.6-7 11-3.6-2.4-7-6-7-11V5l7-3z" stroke="${stroke}" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="${stroke}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    pin:`<path d="M12 22s7-7.4 7-13a7 7 0 10-14 0c0 5.6 7 13 7 13z" stroke="${stroke}" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.4" stroke="${stroke}" stroke-width="2" fill="none"/>`,
+    bell:`<path d="M6 8a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6z" stroke="${stroke}" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M9.5 18a2.5 2.5 0 005 0" stroke="${stroke}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    users:`<circle cx="9" cy="8" r="3" stroke="${stroke}" stroke-width="2" fill="none"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="${stroke}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="17" cy="8" r="2.4" stroke="${stroke}" stroke-width="1.8" fill="none"/><path d="M15.5 14.2c2.6.4 4.5 2.6 4.5 5.3" stroke="${stroke}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+    home:`<path d="M4 11l8-7 8 7" stroke="${stroke}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9a1 1 0 001 1h10a1 1 0 001-1v-9" stroke="${stroke}" stroke-width="2" fill="none" stroke-linejoin="round"/>`,
+    clock:`<circle cx="12" cy="12" r="9" stroke="${stroke}" stroke-width="2" fill="none"/><path d="M12 7v5l3.5 2" stroke="${stroke}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    check:`<path d="M5 13l4 4L19 7" stroke="${stroke}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    walk:`<circle cx="13" cy="4" r="1.8" stroke="${stroke}" stroke-width="1.8" fill="none"/><path d="M10 22l1.5-6-2-1.5.5-4.5 3-1.5 2 2 3 1 -.7 2-2.3-.7-1 3.5 2.5 6" stroke="${stroke}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    scooter:`<circle cx="6" cy="18" r="2.2" stroke="${stroke}" stroke-width="1.8" fill="none"/><circle cx="17" cy="18" r="2.2" stroke="${stroke}" stroke-width="1.8" fill="none"/><path d="M6 18h5l2-7h3M11 11h5l1 3" stroke="${stroke}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    bus:`<rect x="4" y="5" width="16" height="12" rx="2" stroke="${stroke}" stroke-width="1.8" fill="none"/><path d="M4 12h16M8 17v2M16 17v2" stroke="${stroke}" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="8" cy="9" r=".6" fill="${stroke}"/><circle cx="16" cy="9" r=".6" fill="${stroke}"/>`,
+    more:`<circle cx="5" cy="12" r="1.6" fill="${stroke}"/><circle cx="12" cy="12" r="1.6" fill="${stroke}"/><circle cx="19" cy="12" r="1.6" fill="${stroke}"/>`,
+    alert:`<path d="M12 3l10 18H2L12 3z" stroke="${stroke}" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M12 10v4" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="${stroke}"/>`,
+    trash:`<path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-9 0l1 12a1 1 0 001 1h6a1 1 0 001-1l1-12" stroke="${stroke}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    plus:`<path d="M12 5v14M5 12h14" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>`,
+    crosshair:`<circle cx="12" cy="12" r="3" stroke="${stroke}" stroke-width="1.8" fill="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`,
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24">${paths[name]||''}</svg>`;
+}
+
+function scoreColor(s){ return s>=80?'#2FBF71':(s>=60?'#FFA726':'#FF4757'); }
+function scoreLabel(s){ return s>=80?'High safety':(s>=60?'Moderate safety':'Lower safety'); }
+
+function ring(score,size=52){
+  const r=(size/2)-2.5, c=2*Math.PI*r, off=c-(score/100)*c;
+  return `<div class="ring-wrap" style="width:${size}px;height:${size}px">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <circle class="track" cx="${size/2}" cy="${size/2}" r="${r}"></circle>
+      <circle class="prog" cx="${size/2}" cy="${size/2}" r="${r}" stroke="${scoreColor(score)}" stroke-dasharray="${c}" stroke-dashoffset="${off}"></circle>
+    </svg>
+    <div class="ring-num" style="color:${scoreColor(score)}">${score}</div>
+  </div>`;
+}
+function statusBar(){ return `<div class="status-bar"><span>9:41</span><div class="icons"><span>•••• Wi‑Fi 82%</span></div></div>`; }
+
+/* ============================= GEO / RNG UTILITIES ============================= */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function seedFromCoords(a,b){ const s=`${a.lat.toFixed(3)},${a.lng.toFixed(3)}|${b.lat.toFixed(3)},${b.lng.toFixed(3)}`; let h=0; for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))|0; } return h; }
+function haversine(lat1,lon1,lat2,lon2){
+  const R=6371000, toRad=d=>d*Math.PI/180;
+  const dLat=toRad(lat2-lat1), dLon=toRad(lon2-lon1);
+  const x=Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function isNightNow(){ const h=new Date().getHours(); return (h>=19 || h<6); }
+
+/* ============================= GEOCODING (Nominatim / OSM) ============================= */
+let geocodeAbort = {from:null, to:null};
+async function geocodeSearch(query, which){
+  if(geocodeAbort[which]) geocodeAbort[which].abort();
+  const ctrl = new AbortController();
+  geocodeAbort[which] = ctrl;
+  try{
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&limit=6&q=${encodeURIComponent(query)}`;
+    const res = await fetch(url, { signal: ctrl.signal, headers:{ 'Accept':'application/json' } });
+    if(!res.ok) throw new Error('geocode failed');
+    const data = await res.json();
+    return data.map(d=>({ label:d.display_name, lat:parseFloat(d.lat), lng:parseFloat(d.lon) }));
+  }catch(e){
+    if(e.name==='AbortError') return null;
+    return [];
+  }
+}
+async function reverseGeocode(lat,lng){
+  try{
+    const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+    const res=await fetch(url);
+    const data=await res.json();
+    return data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  }catch(e){ return `${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
+}
+
+/* ============================= ROUTING (OSRM demo server) ============================= */
+async function fetchRoutes(fromC, toC){
+  const url = `https://router.project-osrm.org/route/v1/driving/${fromC.lng},${fromC.lat};${toC.lng},${toC.lat}?alternatives=true&overview=full&geometries=geojson&steps=true`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('routing failed');
+  const data = await res.json();
+  if(data.code !== 'Ok' || !data.routes || !data.routes.length) throw new Error('no route found');
+  return data.routes.map(r=>({
+    latlngs: r.geometry.coordinates.map(c=>[c[1],c[0]]),
+    distanceM: r.distance,
+    steps: (r.legs||[]).flatMap(l=>l.steps||[]).map(s=>({ name: (s.name && s.name.trim()) || roadFallbackName(s), distanceM: s.distance })).filter(s=>s.distanceM>0.5),
+  }));
+}
+function roadFallbackName(step){
+  const t = step.maneuver && step.maneuver.type;
+  if(t==='roundabout') return 'the roundabout';
+  if(t==='arrive') return 'your destination';
+  return 'an unnamed local road';
+}
+function synthFallbackRoutes(fromC, toC){
+  // used only if live routing is unreachable — offsets a straight line to approximate route choices
+  const mk = (offset)=>{
+    const steps=18, pts=[];
+    for(let i=0;i<=steps;i++){
+      const t=i/steps;
+      const lat = fromC.lat + (toC.lat-fromC.lat)*t;
+      const lng = fromC.lng + (toC.lng-fromC.lng)*t;
+      const bend = Math.sin(t*Math.PI)*offset;
+      pts.push([lat+bend*0.35, lng+bend]);
+    }
+    return { latlngs:pts, distanceM: haversine(fromC.lat,fromC.lng,toC.lat,toC.lng)*(1+Math.abs(offset)*20),
+      steps:[{name:'Main Road (estimated)', distanceM: 500}] };
+  };
+  return [mk(0.0015), mk(-0.001), mk(0.0)];
+}
+
+function generateRiskZones(seed, latlngUnion){
+  const rng = mulberry32(seed);
+  const n = 4 + Math.floor(rng()*2);
+  const zones=[];
+  for(let i=0;i<n;i++){
+    const p = latlngUnion[Math.floor(rng()*latlngUnion.length)];
+    const jitterLat = (rng()-0.5)*0.006, jitterLng = (rng()-0.5)*0.006;
+    zones.push({ lat:p[0]+jitterLat, lng:p[1]+jitterLng });
+  }
+  return zones;
+}
+function minDistToPolyline(lat,lng,latlngs){
+  let min=Infinity;
+  for(const [plat,plng] of latlngs){ const d=haversine(lat,lng,plat,plng); if(d<min) min=d; }
+  return min;
+}
+function computeSafety(route, idx, riskZones, rng){
+  const riskCount = riskZones.filter(z=>minDistToPolyline(z.lat,z.lng,route.latlngs) < 260).length;
+  const lightingRoll = rng(), trafficRoll = rng(), crowdRoll = rng();
+  const lighting = riskCount>=2 ? 'Low' : (lightingRoll>0.55?'Good':'Moderate');
+  const traffic = trafficRoll>0.66?'High':(trafficRoll>0.33?'Moderate':'Low');
+  const crowd = crowdRoll>0.6?'Moderate':(crowdRoll>0.3?'Low':'Good');
+  let score = 94 - riskCount*13
+    - (traffic==='High'?9:traffic==='Moderate'?3:0)
+    + (lighting==='Good'?5:lighting==='Moderate'?0:-9)
+    - (isNightNow()?5:0)
+    - idx*1;
+  score = Math.max(32, Math.min(97, Math.round(score)));
+  return { score, lighting, traffic, crowd, riskCount };
+}
+function speedKmh(mode){ return { bike:16, walk:4.6, bus:18, other:24 }[mode] || 18; }
+
+/* ============================= MAP ICONS ============================= */
+function pinDivIcon(color, glyphSvg){
+  return L.divIcon({ className:'', html:`<div class="lp-pin" style="width:30px;height:30px;border-radius:50% 50% 50% 0;background:${color};transform:rotate(-45deg);box-shadow:0 3px 8px rgba(0,0,0,.35);border:2px solid #fff;"><div style="transform:rotate(45deg);">${glyphSvg}</div></div>`,
+    iconSize:[30,30], iconAnchor:[15,30], popupAnchor:[0,-30] });
+}
+function dotDivIcon(color){
+  return L.divIcon({ className:'', html:`<div style="width:16px;height:16px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);"></div>`, iconSize:[16,16], iconAnchor:[8,8] });
+}
+
+/* ============================= RENDER SHELL ============================= */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = screenTemplates[state.screen]();
+  bindEvents();
+  renderProtoNav();
+  postRenderMapInit();
+}
+function renderProtoNav(){
+  const nav = document.getElementById('protoNav');
+  nav.innerHTML = screens.map(s=>`<button data-goto="${s}" class="${s===state.screen?'active':''}">${screenLabels[s]}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.goto));
+}
+
+/* ============================= SCREEN TEMPLATES ============================= */
+const screenTemplates = {
+
+splash: ()=>`
+  ${statusBar()}
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--gradient);" class="fade-in">
+    <div style="width:86px;height:86px;border-radius:26px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;">${icon('shield',44,'#fff')}</div>
+    <div style="text-align:center;color:#fff;">
+      <div style="font-family:var(--font-display);font-weight:700;font-size:22px;">Women's Safety<br/>Route Planner</div>
+      <div style="font-size:12.5px;opacity:.9;margin-top:8px;">"Not just the fastest route — the safer route."</div>
+    </div>
+    <button class="btn btn-block" style="background:#fff;color:var(--purple-deep);padding:13px 34px;" data-goto="home">Get Started →</button>
+    <div style="color:rgba(255,255,255,.75); font-size:10.5px; margin-top:10px;">Team Hackvengers · Engineers' Day Hackathon 2026</div>
+  </div>
+`,
+
+home: ()=>`
+  ${statusBar()}
+  <div class="topbar"><h1>Plan a safe trip</h1><div class="spacer"></div><div class="iconbtn" data-goto="contacts">${icon('users',17)}</div></div>
+
+  <div class="px" style="display:flex;flex-direction:column;gap:12px;">
+    <div class="input-wrap">
+      <span class="field-label">From — exact starting point</span>
+      <div class="input-row" id="fromRow">${icon('pin',16,'#7C4DFF')}<input id="fromInput" autocomplete="off" value="${escapeAttr(state.from.label)}" placeholder="Search an address, or tap the map below"/>
+        <div class="locbtn" id="useMyLoc" title="Use my current location">${icon('crosshair',16)}</div></div>
+      <div class="suggest-box" id="fromSuggest"></div>
+    </div>
+    <div class="input-wrap">
+      <span class="field-label">To — exact destination</span>
+      <div class="input-row" id="toRow">${icon('pin',16,'#FF5C8A')}<input id="toInput" autocomplete="off" value="${escapeAttr(state.to.label)}" placeholder="Search an address, or tap the map below"/></div>
+      <div class="suggest-box" id="toSuggest"></div>
+    </div>
+    <div>
+      <span class="field-label">Travel mode</span>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">
+        ${modeChip('bike','scooter','Bike/Scooter')}${modeChip('walk','walk','Walking')}${modeChip('bus','bus','Bus')}${modeChip('other','more','Other')}
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:14px;">Choose exact locations on the map</div>
+  <div class="map-panel" style="height:260px;">
+    <div class="taploc-toggle">
+      <button data-tap="from" class="${state.tapTarget==='from'?'on':''}">Tap = Start</button>
+      <button data-tap="to" class="${state.tapTarget==='to'?'on':''}">Tap = Destination</button>
+    </div>
+    <div id="mapEl" class="map-el"></div>
+    <div class="map-legend"><span><i style="background:#7C4DFF"></i>Start</span><span><i style="background:#FF5C8A"></i>Destination</span><span>Tap or drag pins for the exact spot</span></div>
+  </div>
+
+  <div class="px" style="margin-top:auto;padding-bottom:14px;">
+    <button class="btn btn-primary btn-block" id="findRoutes" ${(!state.from.lat||!state.to.lat)?'disabled':''}>${icon('shield',17,'#fff')} Find Safe Routes</button>
+    <div class="subtle" style="text-align:center;margin-top:9px;">${(!state.from.lat||!state.to.lat)?'Set both an exact start and destination to continue.':'Real road routing via OpenStreetMap · scores are guidance, not a guarantee.'}</div>
+  </div>
+  ${bottomTabs('home')}
+`,
+
+routes: ()=>`
+  ${statusBar()}
+  <div class="topbar"><div class="iconbtn" data-goto="home">${icon('back',17)}</div><h1>Compare routes</h1></div>
+  <div class="px subtle" style="margin-bottom:8px;">${shortLabel(state.from.label)} → ${shortLabel(state.to.label)} · ${modeName(state.mode)}</div>
+  ${isNightNow()?`<div class="banner banner-night">🌙 Night travel detected — safety weighting increased for this search</div>`:''}
+  ${state.routeError?`<div class="banner banner-warn">⚠ ${state.routeError}</div>`:''}
+
+  <div class="map-panel" style="height:200px;">
+    <span class="map-tag">${icon('shield',11)} ${state.routes.length} route${state.routes.length===1?'':'s'} found</span>
+    <div id="mapEl" class="map-el"></div>
+    <div class="map-legend"><span><i style="background:#FF4757"></i>Reported risk area</span><span><i style="background:#7C4DFF"></i>Selected route</span></div>
+    ${state.loadingRoutes?`<div class="loading-overlay"><div class="spinner"></div><div class="subtle">Fetching live road routes…</div></div>`:''}
+  </div>
+
+  <div class="px" style="display:flex;flex-direction:column;gap:10px;padding-bottom:14px;">
+    ${state.routes.map(r=>routeCard(r)).join('')}
+  </div>
+`,
+
+contacts: ()=>`
+  ${statusBar()}
+  <div class="topbar"><div class="iconbtn" data-goto="${state.cameFromRoutes?'routes':'home'}">${icon('back',17)}</div><h1>Trusted contacts</h1></div>
+  <div class="px subtle" style="margin-bottom:12px;">Add up to 3 people to receive your live journey updates and alerts. At least 2 active contacts are needed to start a monitored journey.</div>
+  <div class="px">
+    ${state.contacts.map((c,i)=>`
+      <div class="contact-row">
+        <div class="avatar">${c.name.charAt(0)}</div>
+        <div style="flex:1;"><div style="font-weight:700;font-size:13.5px;">${c.name} <span style="font-weight:500;color:var(--muted);font-size:11.5px;">· ${c.relation}</span></div>
+          <div style="font-size:11.5px;color:var(--muted);font-family:var(--font-mono);">${c.phone}</div></div>
+        <div class="toggle ${c.on?'on':''}" data-toggle="${i}"><div class="knob"></div></div>
+        <div class="iconbtn" style="width:30px;height:30px;" data-remove="${i}">${icon('trash',14,'#C81E2E')}</div>
+      </div>`).join('')}
+    ${state.contacts.length<3?`<button class="btn btn-outline btn-block" id="addContact">${icon('plus',15)} Add trusted contact</button>`:''}
+  </div>
+  <div class="px" style="margin-top:auto;padding-bottom:14px;">
+    <div class="card" style="background:var(--purple-light);border:none;display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;">${icon('bell',16,'#5E2FE0')}
+      <div style="font-size:11.5px;color:var(--purple-deep);line-height:1.5;">Active contacts get a location + status update every 10–15 min during your journey, and at least 2 receive urgent safety alerts.</div></div>
+    <button class="btn btn-primary btn-block" id="saveContacts">Save &amp; continue</button>
+  </div>
+`,
+
+tracking: ()=>{
+  const route = state.routes.find(r=>r.id===state.selectedRouteId) || state.routes[0];
+  const arrived = state.progressPct>=100;
+  return `
+  ${statusBar()}
+  <div class="topbar"><div class="iconbtn" data-goto="routes">${icon('back',17)}</div><h1>Journey in progress</h1><div class="spacer"></div><span class="badge badge-green" style="display:${arrived?'none':'inline-block'}">LIVE</span></div>
+  <div class="map-panel" style="height:190px;">
+    <span class="map-tag" id="segTag">${icon('pin',11)} Starting…</span>
+    <div id="mapEl" class="map-el"></div>
+  </div>
+  <div class="px" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+    ${ring(route?route.score:0,50)}
+    <div style="flex:1;"><div style="font-weight:700;font-size:14px;">${route?route.name:''}</div>
+      <div class="subtle" id="etaLine">${route?route.distanceKm:'--'} km · ETA ${route?route.durationMin:'--'} min</div></div>
+  </div>
+  <div class="px" style="margin-bottom:6px;">
+    <div style="height:8px;background:var(--line);border-radius:100px;overflow:hidden;"><div id="progressFill" style="height:100%;width:${state.progressPct}%;background:var(--gradient);border-radius:100px;transition:width .5s ease;"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;"><span class="subtle" id="progressPctLabel">${Math.round(state.progressPct)}% of route</span><span class="subtle" id="nextUpdateLabel">Next update soon</span></div>
+  </div>
+  <div class="px" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+    <div class="field-label" style="margin-top:6px;">Journey updates sent</div>
+    <div style="flex:1;overflow-y:auto;" id="logList">${renderLog()}</div>
+  </div>
+  <div class="px" id="arriveWrap" style="padding-bottom:14px; display:${arrived?'block':'none'};"><button class="btn btn-primary btn-block" id="finishJourney">${icon('check',16,'#fff')} I've arrived safely</button></div>
+  <button class="sos-float" data-goto="sos">SOS</button>
+  `;
+},
+
+alerts: ()=>`
+  ${statusBar()}
+  <div class="topbar"><div class="iconbtn" data-goto="tracking">${icon('back',17)}</div><h1>Safety alert history</h1></div>
+  <div class="px" style="display:flex;flex-direction:column;gap:10px;">
+    <div class="card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;"><span class="badge badge-red">HIGH RISK AREA</span><span class="log-time">Just now</span></div>
+      <div style="font-weight:700;margin-top:8px;font-size:13.5px;">Entering a reported low-activity zone</div>
+      <div class="subtle" style="margin-top:4px;">Poor street lighting and few pedestrians reported near this segment. Stay alert, consider rerouting.</div>
+      <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-outline btn-sm" id="rerouteBtn">Reroute me</button><button class="btn btn-ghost btn-sm" id="continueBtn">Continue anyway</button></div>
+    </div>
+    <div class="card"><div style="display:flex;justify-content:space-between;"><span class="badge badge-purple">UPDATE SENT</span><span class="log-time">6 min ago</span></div>
+      <div style="font-size:12.5px;margin-top:6px;">Location shared with active trusted contacts.</div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;"><span class="badge badge-green">ON SAFE ROUTE</span><span class="log-time">14 min ago</span></div>
+      <div style="font-size:12.5px;margin-top:6px;">Journey started on the recommended safest route.</div></div>
+  </div>
+  <div class="px subtle" style="margin-top:auto;padding-bottom:14px;">Alerts trigger automatically when a route enters a reported risk zone, or if a scheduled 10–15 min update is missed.</div>
+`,
+
+sos: ()=>`
+  ${statusBar()}
+  <div class="topbar"><div class="iconbtn" data-goto="tracking">${icon('back',17)}</div><h1>Emergency SOS</h1></div>
+  ${!state.sosSent ? `
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 30px;" class="fade-in">
+    <div style="width:150px;height:150px;border-radius:50%;background:linear-gradient(145deg,#FF6B6B,#E63946);display:flex;align-items:center;justify-content:center;box-shadow:0 20px 40px -12px rgba(230,57,70,.5);cursor:pointer;" id="sosPress">
+      <div style="text-align:center;color:#fff;font-family:var(--font-display);">${icon('alert',30,'#fff')}<div style="font-weight:700;font-size:15px;margin-top:4px;">${state.sosConfirming? 'CONFIRM SOS':'SEND SOS'}</div></div>
+    </div>
+    <div style="text-align:center;"><div style="font-weight:700;font-size:14px;">${state.sosConfirming? 'Tap again to confirm' : 'Tap to alert your trusted contacts'}</div>
+      <div class="subtle" style="margin-top:6px;">${state.sosConfirming? 'This will immediately share your live location and an emergency message with all active trusted contacts.' : 'A confirmation step prevents accidental activation.'}</div></div>
+    ${state.sosConfirming? `<button class="btn btn-ghost" id="cancelSos">Cancel</button>`:''}
+  </div>` : `
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 30px;" class="fade-in">
+    <div style="width:80px;height:80px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;">${icon('check',34,'#1D8F55')}</div>
+    <div style="text-align:center;"><div style="font-weight:700;font-size:16px;">Emergency alert sent</div><div class="subtle" style="margin-top:6px;">Your live location and emergency message were sent to:</div></div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+      ${state.contacts.filter(c=>c.on).map(c=>`<div class="contact-row"><div class="avatar">${c.name.charAt(0)}</div><div style="flex:1;"><div style="font-weight:700;font-size:13px;">${c.name}</div><div class="subtle">${c.phone}</div></div>${icon('check',16,'#2FBF71')}</div>`).join('')}
+    </div>
+    <button class="btn btn-outline btn-block" id="sosCancelSent">Mark as safe / cancel alert</button>
+  </div>`}
+`,
+
+summary: ()=>{
+  const route = state.routes.find(r=>r.id===state.selectedRouteId) || {distanceKm:'--',durationMin:'--',score:0};
+  return `
+  ${statusBar()}
+  <div class="topbar"><h1>Journey summary</h1></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;" class="px fade-in">
+    <div style="width:74px;height:74px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;">${icon('check',30,'#1D8F55')}</div>
+    <div style="text-align:center;"><div style="font-family:var(--font-display);font-weight:600;font-size:17px;">Arrived safely</div><div class="subtle" style="margin-top:4px;">${shortLabel(state.to.label)||'Destination'}</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;">
+      <div class="card" style="text-align:center;"><div class="subtle">Distance</div><div style="font-family:var(--font-mono);font-weight:700;font-size:16px;">${route.distanceKm} km</div></div>
+      <div class="card" style="text-align:center;"><div class="subtle">Duration</div><div style="font-family:var(--font-mono);font-weight:700;font-size:16px;">${route.durationMin} min</div></div>
+      <div class="card" style="text-align:center;"><div class="subtle">Safety score</div><div style="font-family:var(--font-mono);font-weight:700;font-size:16px;color:${scoreColor(route.score)}">${route.score}/100</div></div>
+      <div class="card" style="text-align:center;"><div class="subtle">Updates sent</div><div style="font-family:var(--font-mono);font-weight:700;font-size:16px;">${state.log.length}</div></div>
+    </div>
+    <div style="width:100%;"><div class="field-label">Rate this journey's safety</div>
+      <div style="display:flex;gap:8px;">${[1,2,3,4,5].map(n=>`<div class="chip" style="flex:1;justify-content:center;">${'★'.repeat(n)}</div>`).join('')}</div></div>
+    <button class="btn btn-primary btn-block" id="backHome">Back to home</button>
+  </div>`;
+},
+};
+
+/* ============================= SMALL TEMPLATE HELPERS ============================= */
+function escapeAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+function shortLabel(l){ if(!l) return '—'; const parts=l.split(','); return parts.slice(0,2).join(',').trim(); }
+function modeChip(id, iconName, label){ return `<div class="chip ${state.mode===id?'active':''}" data-mode="${id}">${icon(iconName,14)} ${label}</div>`; }
+function modeName(id){ return {bike:'Bike/Scooter',walk:'Walking',bus:'Bus',other:'Other'}[id]||id; }
+function renderLog(){
+  if(state.log.length===0) return `<div class="subtle" style="padding:10px 0;">Updates will appear here as you move along the route.</div>`;
+  return state.log.slice().reverse().map(l=>`<div class="log-item"><div class="log-dot"></div><div><div class="log-text">${l.text}</div><div class="log-time">${l.time}</div></div></div>`).join('');
+}
+function routeCard(r){
+  const selected = state.selectedRouteId===r.id;
+  const tagBadge = r.tag==='Recommended'?'badge-green':(r.tag==='Fastest'?'badge-amber':'badge-purple');
+  return `
+  <div class="card" style="border:${selected?'2px solid var(--purple)':'1px solid var(--line)'};box-shadow:${selected?'var(--shadow-card)':'none'};cursor:pointer;" data-route="${r.id}">
+    <div style="display:flex;gap:12px;align-items:center;">
+      ${ring(r.score,50)}
+      <div style="flex:1;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><div style="font-weight:700;font-size:14px;">${r.name}</div><span class="badge ${tagBadge}">${r.tag}</span></div>
+        <div class="subtle" style="margin-top:2px;">${r.distanceKm} km · ${r.durationMin} min · ${scoreLabel(r.score)}</div></div>
+    </div>
+    <div class="divider" style="margin:12px 0;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;">
+      <div class="subtle">💡 Lighting: <b style="color:var(--ink);">${r.lighting}</b></div>
+      <div class="subtle">🚦 Traffic: <b style="color:var(--ink);">${r.traffic}</b></div>
+      <div class="subtle">👥 Crowd: <b style="color:var(--ink);">${r.crowd}</b></div>
+      <div class="subtle">⚠️ Risk zones nearby: <b style="color:var(--ink);">${r.riskCount}</b></div>
+    </div>
+    ${selected? `<button class="btn btn-primary btn-block" style="margin-top:14px;" id="startJourneyBtn">Start this journey</button>` : ''}
+  </div>`;
+}
+function bottomTabs(active){
+  const tabs=[{id:'home',icon:'home',label:'Home'},{id:'contacts',icon:'users',label:'Contacts'},{id:'alerts',icon:'bell',label:'Alerts'},{id:'summary',icon:'clock',label:'History'}];
+  return `<div class="bottom-tabs">${tabs.map(t=>`<div class="tab ${active===t.id?'active':''}" data-goto="${t.id}">${icon(t.icon,19)}<span>${t.label}</span></div>`).join('')}</div>`;
+}
+
+/* ============================= EVENTS ============================= */
+function bindEvents(){
+  document.querySelectorAll('[data-goto]').forEach(el=>{
+    el.onclick = ()=>{ if(el.dataset.goto==='contacts') state.cameFromRoutes = state.screen==='routes'; go(el.dataset.goto); };
+  });
+
+  if(state.screen==='home'){
+    setupLocationInput('fromInput','fromSuggest','fromRow','from');
+    setupLocationInput('toInput','toSuggest','toRow','to');
+    document.querySelectorAll('[data-mode]').forEach(el=> el.onclick = ()=>{
+      state.mode = el.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(c=>c.classList.toggle('active', c.dataset.mode===state.mode));
+    });
+    document.getElementById('useMyLoc').onclick = useMyLocation;
+    document.querySelectorAll('[data-tap]').forEach(el=> el.onclick = ()=>{
+      state.tapTarget = el.dataset.tap;
+      document.querySelectorAll('[data-tap]').forEach(b=>b.classList.toggle('on', b.dataset.tap===state.tapTarget));
+    });
+    document.getElementById('findRoutes').onclick = handleFindRoutes;
+  }
+
+  if(state.screen==='routes'){
+    document.querySelectorAll('[data-route]').forEach(el=>{
+      el.onclick = ()=>{ state.selectedRouteId = el.dataset.route; render(); };
+    });
+    const startBtn = document.getElementById('startJourneyBtn');
+    if(startBtn) startBtn.onclick = (e)=>{
+      e.stopPropagation();
+      const activeContacts = state.contacts.filter(c=>c.on).length;
+      if(activeContacts<2){ state.cameFromRoutes=true; go('contacts'); }
+      else { beginJourney(); go('tracking'); }
+    };
+  }
+
+  if(state.screen==='contacts'){
+    document.querySelectorAll('[data-toggle]').forEach(el=> el.onclick = ()=>{ state.contacts[+el.dataset.toggle].on = !state.contacts[+el.dataset.toggle].on; render(); });
+    document.querySelectorAll('[data-remove]').forEach(el=> el.onclick = ()=>{ state.contacts.splice(+el.dataset.remove,1); render(); });
+    const addBtn = document.getElementById('addContact');
+    if(addBtn) addBtn.onclick = ()=>{
+      const names=['Aunt Priya','Neighbour Divya','Cousin Meera'];
+      const n = names[state.contacts.length%names.length];
+      state.contacts.push({name:n, phone:'+91 90000 0'+(1000+state.contacts.length*7), relation:'Trusted contact', on:true});
+      render();
+    };
+    document.getElementById('saveContacts').onclick = ()=>{
+      if(state.selectedRouteId){ beginJourney(); go('tracking'); } else go('home');
+    };
+  }
+
+  if(state.screen==='tracking'){
+    const finishBtn = document.getElementById('finishJourney');
+    if(finishBtn) finishBtn.onclick = ()=> go('summary');
+  }
+
+  if(state.screen==='alerts'){
+    const rerouteBtn = document.getElementById('rerouteBtn');
+    if(rerouteBtn) rerouteBtn.onclick = ()=>{ const rec=state.routes.find(r=>r.tag==='Recommended'); state.selectedRouteId = rec?rec.id:state.selectedRouteId; go('routes'); };
+    const contBtn = document.getElementById('continueBtn');
+    if(contBtn) contBtn.onclick = ()=> go('tracking');
+  }
+
+  if(state.screen==='sos'){
+    const press = document.getElementById('sosPress');
+    if(press) press.onclick = ()=>{
+      if(!state.sosConfirming){ state.sosConfirming = true; render(); } else { state.sosSent = true; state.sosConfirming=false; render(); }
+    };
+    const cancel = document.getElementById('cancelSos');
+    if(cancel) cancel.onclick = ()=>{ state.sosConfirming=false; render(); };
+    const cancelSent = document.getElementById('sosCancelSent');
+    if(cancelSent) cancelSent.onclick = ()=>{ state.sosSent=false; go('tracking'); };
+  }
+
+  if(state.screen==='summary'){
+    document.getElementById('backHome').onclick = ()=>{
+      state.from={label:'',lat:null,lng:null}; state.to={label:'',lat:null,lng:null};
+      state.routes=[]; state.selectedRouteId=null; state.segmentIndex=0; state.progressPct=0; state.traveledM=0; state.log=[]; state.alertShown=false;
+      state.sosSent=false; state.sosConfirming=false;
+      go('home');
+    };
+  }
+}
+
+/* ============================= HOME: LOCATION INPUT + MAP ============================= */
+function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+
+function setupLocationInput(inputId, suggestId, rowId, which){
+  const input = document.getElementById(inputId);
+  const box = document.getElementById(suggestId);
+  const row = document.getElementById(rowId);
+  const runSearch = debounce(async (q)=>{
+    if(q.trim().length<3){ box.style.display='none'; return; }
+    const results = await geocodeSearch(q, which);
+    if(results===null) return;
+    if(results.length===0){ box.innerHTML=`<div class="suggest-empty">No matches — try a fuller address, or tap the map.</div>`; box.style.display='block'; return; }
+    box.innerHTML = results.map((r,i)=>`<div class="suggest-item" data-i="${i}">${icon('pin',13,'#7C4DFF')}<span>${r.label}</span></div>`).join('');
+    box.style.display='block';
+    box.querySelectorAll('.suggest-item').forEach(el=>{
+      el.onclick = ()=>{ const r=results[+el.dataset.i]; setLocation(which, r.lat, r.lng, r.label); input.value=r.label; box.style.display='none'; };
+    });
+  }, 420);
+  input.oninput = (e)=> runSearch(e.target.value);
+  input.onfocus = ()=> row.classList.add('focused');
+  input.onblur = ()=> { row.classList.remove('focused'); setTimeout(()=>{ box.style.display='none'; }, 180); };
+}
+
+async function useMyLocation(){
+  if(!navigator.geolocation){ alert('Geolocation is not available in this browser.'); return; }
+  navigator.geolocation.getCurrentPosition(async (pos)=>{
+    const {latitude, longitude} = pos.coords;
+    const label = await reverseGeocode(latitude, longitude);
+    setLocation('from', latitude, longitude, label);
+    document.getElementById('fromInput').value = label;
+  }, ()=>{ alert('Could not access your location — please search or tap the map instead.'); }, { enableHighAccuracy:true, timeout:8000 });
+}
+
+function setLocation(which, lat, lng, label){
+  state[which] = { lat, lng, label };
+  document.getElementById('findRoutes').disabled = !(state.from.lat && state.to.lat);
+  const hint = document.querySelector('.proto-caption');
+  updateHomeMapMarker(which, lat, lng);
+}
+
+function updateHomeMapMarker(which, lat, lng){
+  if(!homeMap) return;
+  const color = which==='from' ? '#7C4DFF' : '#FF5C8A';
+  const glyph = icon('pin',14,'#fff');
+  if(homeMarkers[which]){ homeMarkers[which].setLatLng([lat,lng]); }
+  else{
+    homeMarkers[which] = L.marker([lat,lng], { icon: pinDivIcon(color, glyph), draggable:true }).addTo(homeMap);
+    homeMarkers[which].on('dragend', async (e)=>{
+      const p = e.target.getLatLng();
+      const label = await reverseGeocode(p.lat, p.lng);
+      state[which] = { lat:p.lat, lng:p.lng, label };
+      const inputEl = document.getElementById(which==='from'?'fromInput':'toInput');
+      if(inputEl) inputEl.value = label;
+      document.getElementById('findRoutes').disabled = !(state.from.lat && state.to.lat);
+    });
+  }
+  const pts = [homeMarkers.from, homeMarkers.to].filter(Boolean).map(m=>m.getLatLng());
+  if(pts.length===2) homeMap.fitBounds(L.latLngBounds(pts), { padding:[36,36] });
+  else homeMap.setView([lat,lng], 15);
+}
+
+function initHomeMap(){
+  const el = document.getElementById('mapEl');
+  if(!el) return;
+  homeMap = L.map(el, { zoomControl:false, attributionControl:false }).setView([20.5937,78.9629], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 }).addTo(homeMap);
+  if(state.from.lat) updateHomeMapMarker('from', state.from.lat, state.from.lng);
+  if(state.to.lat) updateHomeMapMarker('to', state.to.lat, state.to.lng);
+  homeMap.on('click', async (e)=>{
+    const {lat,lng} = e.latlng;
+    const which = state.tapTarget;
+    updateHomeMapMarker(which, lat, lng);
+    const inputEl = document.getElementById(which==='from'?'fromInput':'toInput');
+    if(inputEl) inputEl.value = 'Locating address…';
+    const label = await reverseGeocode(lat,lng);
+    state[which] = { lat, lng, label };
+    if(inputEl) inputEl.value = label;
+    document.getElementById('findRoutes').disabled = !(state.from.lat && state.to.lat);
+  });
+}
+
+async function handleFindRoutes(){
+  state.loadingRoutes = true;
+  state.routeError = null;
+  state.selectedRouteId = null;
+  go('routes'); // triggers render + map init with loading overlay
+  try{
+    let raw;
+    try{ raw = await fetchRoutes(state.from, state.to); }
+    catch(err){ raw = synthFallbackRoutes(state.from, state.to); state.routeError = 'Live routing service unreachable — showing estimated route paths for this demo.'; }
+
+    const allPts = raw.flatMap(r=>r.latlngs);
+    const seed = seedFromCoords(state.from, state.to);
+    const zones = generateRiskZones(seed, allPts);
+    const rng = mulberry32(seed+99);
+
+    let routes = raw.slice(0,3).map((r,i)=>{
+      const distanceKm = +(r.distanceM/1000).toFixed(1);
+      const durationMin = Math.max(2, Math.round((distanceKm / speedKmh(state.mode)) * 60));
+      const safety = computeSafety(r, i, zones, rng);
+      return { id:'r'+i, latlngs:r.latlngs, steps:r.steps, distanceKm, durationMin, ...safety, name:'Route '+String.fromCharCode(65+i), tag:'' };
+    });
+    const bestSafety = routes.reduce((a,b)=> b.score>a.score?b:a);
+    const fastest = routes.reduce((a,b)=> b.durationMin<a.durationMin?b:a);
+    routes.forEach(r=>{
+      if(r.id===bestSafety.id){ r.tag='Recommended'; r.name='Safest Route'; }
+      else if(r.id===fastest.id){ r.tag='Fastest'; r.name='Quickest Route'; }
+      else { r.tag='Balanced'; r.name='Balanced Route'; }
+    });
+    if(bestSafety.id===fastest.id && routes.length>1){
+      const other = routes.find(r=>r.id!==bestSafety.id);
+      if(other){ other.tag='Alternative'; }
+    }
+    routes.sort((a,b)=> a.tag==='Recommended'?-1: b.tag==='Recommended'?1: a.durationMin-b.durationMin);
+
+    state.routes = routes;
+    state.riskZones = zones;
+    state.selectedRouteId = routes.find(r=>r.tag==='Recommended').id;
+  }catch(e){
+    state.routeError = 'Could not compute routes for these locations. Try different points.';
+    state.routes = [];
+  }finally{
+    state.loadingRoutes = false;
+    render();
+  }
+}
+
+function initRoutesMap(){
+  const el = document.getElementById('mapEl');
+  if(!el || state.routes.length===0) return;
+  routesMap = L.map(el, { zoomControl:false, attributionControl:false });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 }).addTo(routesMap);
+  routesLayer = L.layerGroup().addTo(routesMap);
+  const colors = { Recommended:'#7C4DFF', Fastest:'#FFA726', Balanced:'#FF5C8A', Alternative:'#B9AFC7' };
+  state.routes.forEach(r=>{
+    const isSel = r.id===state.selectedRouteId;
+    L.polyline(r.latlngs, { color: colors[r.tag]||'#B9AFC7', weight: isSel?5:3, opacity: isSel?1:0.55, dashArray: isSel?null:'2 7' }).addTo(routesLayer);
+  });
+  state.riskZones.forEach(z=> L.circle([z.lat,z.lng], { radius:120, color:'#FF4757', fillColor:'#FF4757', fillOpacity:0.28, weight:1 }).addTo(routesLayer));
+  const first = state.routes[0];
+  L.marker(first.latlngs[0], { icon: pinDivIcon('#7C4DFF', icon('pin',14,'#fff')) }).addTo(routesLayer);
+  L.marker(first.latlngs[first.latlngs.length-1], { icon: pinDivIcon('#FF5C8A', icon('pin',14,'#fff')) }).addTo(routesLayer);
+  routesMap.fitBounds(L.latLngBounds(first.latlngs), { padding:[24,24] });
+}
+
+/* ============================= TRACKING (real road-network progression) ============================= */
+function clearJourneyTimer(){ if(state.timerHandle){ clearInterval(state.timerHandle); state.timerHandle=null; } }
+
+function cumulativeDistances(latlngs){
+  const cum=[0];
+  for(let i=1;i<latlngs.length;i++){ cum.push(cum[i-1] + haversine(latlngs[i-1][0],latlngs[i-1][1],latlngs[i][0],latlngs[i][1])); }
+  return cum;
+}
+function positionAtDistance(latlngs, cum, dist){
+  if(dist<=0) return latlngs[0];
+  if(dist>=cum[cum.length-1]) return latlngs[latlngs.length-1];
+  for(let i=1;i<cum.length;i++){
+    if(cum[i]>=dist){
+      const segLen = cum[i]-cum[i-1];
+      const t = segLen>0 ? (dist-cum[i-1])/segLen : 0;
+      return [ latlngs[i-1][0] + (latlngs[i][0]-latlngs[i-1][0])*t, latlngs[i-1][1] + (latlngs[i][1]-latlngs[i-1][1])*t ];
+    }
+  }
+  return latlngs[latlngs.length-1];
+}
+
+function beginJourney(){
+  const route = state.routes.find(r=>r.id===state.selectedRouteId);
+  if(!route) return;
+  state.progressPct = 0;
+  state.traveledM = 0;
+  state._cum = cumulativeDistances(route.latlngs);
+  state._totalM = state._cum[state._cum.length-1] || 1;
+  state._stepCum = [];
+  let acc=0;
+  (route.steps.length?route.steps:[{name:'the route',distanceM:state._totalM}]).forEach(s=>{ acc+=s.distanceM; state._stepCum.push({ name:s.name, upto:acc }); });
+  state._lastStepIdx = -1;
+  state.log = [{ text:`Journey started on ${route.name} · sharing with ${state.contacts.filter(c=>c.on).map(c=>c.name).join(' & ')||'no contacts yet'}`, time: nowStr() }];
+  state.alertShown = false;
+
+  clearJourneyTimer();
+  let tick = 0;
+  const totalTicks = 26;
+  const perTick = state._totalM / totalTicks;
+  let ticksToNextUpdate = 4;
+  state.timerHandle = setInterval(()=>{
+    tick++;
+    state.traveledM = Math.min(state._totalM, state.traveledM + perTick);
+    state.progressPct = Math.min(100, (state.traveledM/state._totalM)*100);
+    ticksToNextUpdate--;
+
+    let curStepIdx = state._stepCum.findIndex(s=> state.traveledM <= s.upto);
+    if(curStepIdx===-1) curStepIdx = state._stepCum.length-1;
+    if(curStepIdx !== state._lastStepIdx){
+      state._lastStepIdx = curStepIdx;
+      const twoContacts = state.contacts.filter(c=>c.on).slice(0,2).map(c=>c.name).join(' & ') || 'trusted contacts';
+      state.log.push({ text:`Update sent to ${twoContacts} — now on ${state._stepCum[curStepIdx].name}`, time: nowStr() });
+      ticksToNextUpdate = 4;
+    }
+
+    if(route.riskCount>0 && tick===7 && !state.alertShown){
+      state.alertShown = true;
+      state.log.push({ text:`⚠ High-risk area detected — reported nearby ${state._stepCum[curStepIdx].name}`, time: nowStr() });
+    }
+
+    if(state.progressPct>=100){ clearJourneyTimer(); }
+    if(state.screen==='tracking') updateTrackingDOM(route, ticksToNextUpdate);
+  }, 750);
+}
+
+function updateTrackingDOM(route, ticksLeft){
+  const fill = document.getElementById('progressFill'); if(fill) fill.style.width = state.progressPct+'%';
+  const pctLabel = document.getElementById('progressPctLabel'); if(pctLabel) pctLabel.textContent = Math.round(state.progressPct)+'% of route';
+  const nextLabel = document.getElementById('nextUpdateLabel'); if(nextLabel) nextLabel.textContent = state.progressPct>=100 ? 'Arrived' : `Next update in ~${Math.max(1,ticksLeft)*3}s`;
+  const segTag = document.getElementById('segTag');
+  const curName = state._stepCum[state._lastStepIdx] ? state._stepCum[state._lastStepIdx].name : 'Starting…';
+  if(segTag) segTag.innerHTML = `${icon('pin',11)} ${curName}`;
+  const logList = document.getElementById('logList'); if(logList) logList.innerHTML = renderLog();
+  const arriveWrap = document.getElementById('arriveWrap'); if(arriveWrap) arriveWrap.style.display = state.progressPct>=100 ? 'block' : 'none';
+  const badge = document.querySelector('.badge-green'); if(badge && state.progressPct>=100) badge.style.display='none';
+
+  if(trackingMap && trackingMarker){
+    const pos = positionAtDistance(route.latlngs, state._cum, state.traveledM);
+    trackingMarker.setLatLng(pos);
+    trackingMap.panTo(pos, { animate:true, duration:0.6 });
+  }
+}
+
+function initTrackingMap(){
+  const el = document.getElementById('mapEl');
+  const route = state.routes.find(r=>r.id===state.selectedRouteId);
+  if(!el || !route) return;
+  trackingMap = L.map(el, { zoomControl:false, attributionControl:false }).setView(route.latlngs[0], 16);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 }).addTo(trackingMap);
+  trackingPolyline = L.polyline(route.latlngs, { color:'#7C4DFF', weight:5, opacity:0.9 }).addTo(trackingMap);
+  L.marker(route.latlngs[route.latlngs.length-1], { icon: pinDivIcon('#FF5C8A', icon('pin',14,'#fff')) }).addTo(trackingMap);
+  const startPos = positionAtDistance(route.latlngs, state._cum||cumulativeDistances(route.latlngs), state.traveledM||0);
+  trackingMarker = L.marker(startPos, { icon: dotDivIcon('#7C4DFF') }).addTo(trackingMap);
+  trackingMap.fitBounds(L.latLngBounds(route.latlngs), { padding:[20,20] });
+}
+
+function nowStr(){ return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+
+/* ============================= POST-RENDER MAP HOOK ============================= */
+function postRenderMapInit(){
+  if(state.screen==='home') initHomeMap();
+  else if(state.screen==='routes') initRoutesMap();
+  else if(state.screen==='tracking') initTrackingMap();
+}
+
+/* ============================= INIT ============================= */
+render();
+</script>
+</body>
+</html>

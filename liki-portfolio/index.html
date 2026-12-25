@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Portfolio | LIKI — Aspiring Full-Stack Developer</title>
+<meta name="description" content="Portfolio of Liki, a B.Tech Information Technology student and aspiring full-stack developer.">
+<meta name="theme-color" content="#0D0D0D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Noto+Sans+Tamil:wght@600&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("liki-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-mark">L</div>
+  <div class="loader-name">LIKI</div>
+  <div class="loader-tag">Aspiring Full-Stack Developer</div>
+  <div class="loader-bar"><i id="bar"></i></div>
+  <div class="loader-count"><span id="count">0</span>%</div>
+</div>
+<div class="cursor-dot" id="dot"></div><div class="cursor-ring" id="ring"><span></span></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div><div class="spot" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<a href="#top" class="totop" id="totop" aria-label="Back to top" data-cursor>&uarr;</a>
+
+<header class="nav" id="nav">
+  <a href="#top" class="logo" data-cursor><span class="logo-mark" aria-hidden="true">L</span><span class="logo-txt">LIKI<small>Full-stack developer</small></span></a>
+  <nav aria-label="Primary" class="links" id="menu">
+    <a href="#top" data-cursor>Home</a>
+    <a href="#about" data-cursor>About</a>
+    <a href="#skills" data-cursor>Skills</a>
+    <a href="#projects" data-cursor>Projects</a>
+    <a href="#achievements" data-cursor>Achievements</a>
+    <a href="#certificates" data-cursor>Certificates</a>
+    <a href="#journey" data-cursor>Journey</a>
+    <a href="#contact" data-cursor>Contact</a>
+  </nav>
+  <a class="resume" href="assets/Likitha_Resume.pdf" download data-resume data-cursor>Download Resume</a>
+  <button class="theme" id="theme" type="button" data-cursor>Light mode</button>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="hero-inner">
+    <h1 class="hello eyebrow" data-split>My Portfolio</h1>
+    <p class="hello" data-split>HELLO, I'M</p>
+    <p class="name" role="img" data-hero-split>LIKI</p>
+    <div class="hero-bottom">
+      <div class="hero-copy">
+        <p class="role" data-hero-split>ASPIRING FULL-STACK DEVELOPER</p>
+        <ul class="chips" data-fade><li>B.Tech Information Technology</li><li>4th Semester</li><li>Graduating 2029</li><li>Vivekananda College of Engineering</li></ul>
+        <p class="tagline" data-fade>“Turning ideas into interactive digital experiences.”</p>
+        <div class="btns" data-fade>
+          <a href="#projects" class="btn btn-solid" data-cursor data-magnet>View Projects</a>
+          <a href="#contact" class="btn btn-line" data-cursor data-magnet>Contact Me</a>
+          <a href="assets/Likitha_Resume.pdf" download data-resume class="btn btn-line" data-cursor data-magnet>Download Resume</a>
+        </div>
+        <div class="stats" data-fade>
+          <div><b data-count="3">0</b><span>Projects</span></div>
+          <div><b data-count="2">0</b><span>Certificates</span></div>
+          <div><b data-count="2" data-suffix="nd">0</b><span>Hackathon place</span></div>
+          <div><b>7.9</b><span>CGPA</span></div>
+        </div>
+      </div>
+      <figure class="avatar-card" data-fade aria-label="Animated avatar of Liki introducing herself">
+        <span class="chipf c1">Full-stack in progress</span><span class="chipf c2">Second Prize</span>
+        <div class="av-in">
+          <div class="av-stage"><svg class="avatar" viewBox="0 0 200 220" aria-hidden="true">
+            <defs><linearGradient id="avTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient></defs>
+            <path d="M52 100c0-46 22-66 48-66s48 20 48 66v36c0 16-8 28-12 34H64c-4-6-12-18-12-34z" fill="#1E140F"/>
+            <path d="M28 220c0-46 30-68 72-68s72 22 72 68z" fill="url(#avTop)"/>
+            <rect x="88" y="128" width="24" height="30" rx="10" fill="#E4AE82"/>
+            <ellipse cx="100" cy="102" rx="38" ry="44" fill="#F1C7A0"/>
+            <path d="M60 94c4-30 24-44 42-44s34 14 38 44c-12-16-28-22-40-22s-28 6-40 22z" fill="#1E140F"/>
+            <g class="eyes"><ellipse cx="86" cy="106" rx="4" ry="5" fill="#1E140F"/><ellipse cx="114" cy="106" rx="4" ry="5" fill="#1E140F"/></g>
+            <circle cx="78" cy="118" r="6" fill="#F08A7E" opacity=".45"/><circle cx="122" cy="118" r="6" fill="#F08A7E" opacity=".45"/>
+            <ellipse class="mouth" cx="100" cy="126" rx="8" ry="3" fill="#B5473A"/>
+            <circle cx="62" cy="120" r="3" fill="#FFD27A"/><circle cx="138" cy="120" r="3" fill="#FFD27A"/>
+          </svg></div>
+          <p class="bubble" id="bubble" aria-hidden="true"></p>
+          <p class="sr-only">Hi! I'm Liki, a B.Tech Information Technology student at Vivekananda College of Engineering. I love full-stack development, web technologies and creative problem solving. I built SkillBridge Nexus with my team and won Second Prize at the Auravex Hackathon. Scroll down to see my work!</p>
+          <div class="av-btns"><button id="hear" type="button" data-cursor>Hear my intro</button><button id="replay" type="button" data-cursor>Replay</button><select id="voice" aria-label="Choose voice" hidden></select></div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <a href="#about" class="scroll" data-cursor aria-label="Scroll to about"><span></span></a>
+</section>
+
+<section class="sec about" id="about">
+  <div class="wrap grid2">
+    <div class="about-visual" data-fade><div class="orbit" aria-hidden="true"></div><div class="av-frame"><svg class="avatar big" viewBox="0 0 200 220" aria-hidden="true">
+            <defs><linearGradient id="avTop2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient></defs>
+            <path d="M52 100c0-46 22-66 48-66s48 20 48 66v36c0 16-8 28-12 34H64c-4-6-12-18-12-34z" fill="#1E140F"/>
+            <path d="M28 220c0-46 30-68 72-68s72 22 72 68z" fill="url(#avTop2)"/>
+            <rect x="88" y="128" width="24" height="30" rx="10" fill="#E4AE82"/>
+            <ellipse cx="100" cy="102" rx="38" ry="44" fill="#F1C7A0"/>
+            <path d="M60 94c4-30 24-44 42-44s34 14 38 44c-12-16-28-22-40-22s-28 6-40 22z" fill="#1E140F"/>
+            <g class="eyes"><ellipse cx="86" cy="106" rx="4" ry="5" fill="#1E140F"/><ellipse cx="114" cy="106" rx="4" ry="5" fill="#1E140F"/></g>
+            <circle cx="78" cy="118" r="6" fill="#F08A7E" opacity=".45"/><circle cx="122" cy="118" r="6" fill="#F08A7E" opacity=".45"/>
+            <ellipse class="mouth" cx="100" cy="126" rx="8" ry="3" fill="#B5473A"/>
+            <circle cx="62" cy="120" r="3" fill="#FFD27A"/><circle cx="138" cy="120" r="3" fill="#FFD27A"/>
+          </svg></div><span class="chipf c1">B.Tech IT</span><span class="chipf c2">4th Semester</span></div>
+    <div>
+      <h2 class="h2" data-split>About *me*</h2>
+      <p class="lead" data-fade>I'm Likitha (Liki), an aspiring full-stack developer studying B.Tech Information Technology at Vivekananda College of Engineering. I enjoy turning ideas into working web applications, from the interface people see to the Node.js and MongoDB behind it. My goal is an internship where I can build real products, learn from experienced developers and grow into a full-stack engineer.</p>
+      <dl class="facts" data-fade><div><dt>Degree</dt><dd>B.Tech Information Technology</dd></div><div><dt>Semester</dt><dd>4th</dd></div><div><dt>Graduation</dt><dd>2029</dd></div><div><dt>CGPA</dt><dd>7.9</dd></div></dl>
+      <ul class="interests">
+        <li data-fade><h3>Full-Stack Development</h3><p>Connecting interfaces to the data and logic behind them.</p></li>
+        <li data-fade><h3>Web Technologies</h3><p>Writing clean, fast, accessible pages.</p></li>
+        <li data-fade><h3>Software Development</h3><p>Learning to structure code so it stays readable.</p></li>
+        <li data-fade><h3>Creative Problem Solving</h3><p>Finding the simple route through a messy problem.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec skills" id="skills">
+  <div class="wrap">
+    <h2 class="h2" data-split>My *skills*</h2>
+    <div class="skill-grid"><article class="skill-card" data-fade><h3>Frontend<small>3 skills</small></h3><ul><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></article><article class="skill-card" data-fade><h3>Backend<small>1 skill</small></h3><ul><li>Node.js</li></ul></article><article class="skill-card" data-fade><h3>Database<small>2 skills</small></h3><ul><li>MongoDB</li><li>PostgreSQL</li></ul></article><article class="skill-card" data-fade><h3>Languages<small>4 skills</small></h3><ul><li>C</li><li>C++</li><li>Python</li><li>Java</li></ul></article><article class="skill-card" data-fade><h3>Tools<small>3 skills</small></h3><ul><li>VS Code</li><li>Git</li><li>GitHub</li></ul></article></div>
+  </div>
+  <div class="marquee" aria-hidden="true"><div class="track"><div class="grp"><b class="pill">HTML</b><b class="pill">CSS</b><b class="pill">JavaScript</b><b class="pill">Node.js</b><b class="pill">MongoDB</b><b class="pill">PostgreSQL</b><b class="pill">C</b><b class="pill">C++</b><b class="pill">Python</b><b class="pill">Java</b><b class="pill">Git</b><b class="pill">GitHub</b><b class="pill">VS Code</b></div><div class="grp"><b class="pill">HTML</b><b class="pill">CSS</b><b class="pill">JavaScript</b><b class="pill">Node.js</b><b class="pill">MongoDB</b><b class="pill">PostgreSQL</b><b class="pill">C</b><b class="pill">C++</b><b class="pill">Python</b><b class="pill">Java</b><b class="pill">Git</b><b class="pill">GitHub</b><b class="pill">VS Code</b></div></div></div>
+  <div class="marquee rev" aria-hidden="true"><div class="track"><div class="grp"><b class="pill">VS Code</b><b class="pill">GitHub</b><b class="pill">Git</b><b class="pill">Java</b><b class="pill">Python</b><b class="pill">C++</b><b class="pill">C</b><b class="pill">PostgreSQL</b><b class="pill">MongoDB</b><b class="pill">Node.js</b><b class="pill">JavaScript</b><b class="pill">CSS</b><b class="pill">HTML</b></div><div class="grp"><b class="pill">VS Code</b><b class="pill">GitHub</b><b class="pill">Git</b><b class="pill">Java</b><b class="pill">Python</b><b class="pill">C++</b><b class="pill">C</b><b class="pill">PostgreSQL</b><b class="pill">MongoDB</b><b class="pill">Node.js</b><b class="pill">JavaScript</b><b class="pill">CSS</b><b class="pill">HTML</b></div></div></div>
+</section>
+
+<section class="sec projects" id="projects">
+  <div class="wrap">
+    <h2 class="h2" data-split>Selected *projects*</h2>
+    <div class="strip" aria-label="Project showcase, scrolls automatically"><div class="strip-track">
+      <a class="chip-card" href="#p-route" style="--img:linear-gradient(135deg,#7C4DFF,#FF5C8A)" data-cursor><span>Women's Safety Route Planner</span></a>
+      <a class="chip-card" href="#p-nexus" style="--img:url(assets/skillbridge-nexus-poster.jpg)" data-cursor><span>SkillBridge Nexus</span></a>
+      <a class="chip-card" href="#p-spend" style="--img:url(assets/spendwise-dashboard.jpg)" data-cursor><span>Expense Tracker</span></a>
+    </div></div>
+        <!-- Repository buttons appear only for projects whose GitHub link is known. -->
+    <article id="p-route" class="project live">
+      <div class="info">
+        <p class="kind">Hackathon Prototype</p>
+        <h3>Women's Safety Route Planner</h3>
+        <p>A journey planner built around personal safety. Plan a trip on a live map, compare routes, share it with trusted contacts and use emergency SOS if something feels wrong.</p>
+        <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Leaflet</li><li>OpenStreetMap</li><li>OSRM</li></ul>
+        <a class="link" href="projects/women-safety-route-planner.html" target="_blank" rel="noopener" data-cursor>Open live demo</a>
+        <details class="case"><summary>Read case study</summary>
+          <h4>The problem</h4><p>Route apps usually optimise for speed. This prototype explores planning a journey with personal safety in mind.</p>
+          <h4>What it does</h4><ul><li>Plan a trip with address search on a live map</li><li>Compare routes</li><li>Keep a list of trusted contacts</li><li>Journey-in-progress screen and safety alert history</li><li>Emergency SOS screen and a journey summary</li></ul>
+          <h4>How it works</h4><p>Leaflet draws the map, OpenStreetMap's Nominatim finds and reverses addresses, OSRM calculates real routes, and the browser's location is used when you allow it. It is a front-end prototype with no server, so no real alerts are sent.</p>
+        </details>
+      </div>
+      <div class="embed reveal-img" data-cursor-hide>
+        <iframe src="projects/women-safety-route-planner.html" title="Women's Safety Route Planner live demo" loading="lazy" allow="geolocation"></iframe>
+        <p class="note">Live demo. Tap through the screens. The map needs an internet connection.</p>
+      </div>
+    </article>
+    <article id="p-nexus" class="project flip" data-cursor="view">
+      <div class="shot reveal-img"><div class="inner"><video class="vid" muted loop playsinline preload="metadata" poster="assets/skillbridge-nexus-poster.jpg" data-autoplay aria-label="Screen recording of the SkillBridge Nexus platform"><source src="assets/skillbridge-nexus-demo.mp4" type="video/mp4"></video></div></div>
+      <div class="info">
+        <p class="kind">Hackathon Project · Second Prize, Auravex Hackathon</p>
+        <h3>SkillBridge Nexus</h3>
+        <p>An academia–industry platform that connects students, colleges and industry expectations. It finds skill gaps with a 50-question technical and aptitude assessment and guides students toward career readiness.</p>
+        <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Node.js</li></ul>
+        <a class="link" href="https://github.com/Likithava22/skillbridge-nexus-24-main" target="_blank" rel="noopener" data-cursor>View on GitHub</a>
+        <details class="case"><summary>Read case study</summary>
+          <h4>The problem</h4><p>Students often don't know how their skills compare with what industry expects. SkillBridge Nexus bridges academic learning and real-world requirements.</p>
+          <h4>What it does</h4><ul><li>Adaptive 50-question technical and aptitude assessment</li><li>Skill-gap analysis shown as percentage dashboards</li><li>Personalised learning and career recommendations</li><li>Progress tracking with daily streaks and skill challenges</li><li>Student–industry skill matching</li></ul>
+          <h4>Result</h4><p>Built with my team and awarded Second Prize at the Auravex Hackathon.</p>
+        </details>
+      </div>
+    </article>
+    <article id="p-spend" class="project" data-cursor="view">
+      <div class="shot reveal-img"><div class="inner"><video class="vid" muted loop playsinline preload="metadata" poster="assets/spendwise-dashboard.jpg" data-autoplay aria-label="Screen recording of the SpendWise expense tracker"><source src="assets/spendwise-demo.mp4" type="video/mp4"></video></div></div>
+      <div class="info">
+        <p class="kind">Minor Project</p>
+        <h3>Expense Tracker</h3>
+        <p>SpendWise is a personal expense manager. Record expenses, edit or delete them, filter by category and date, and watch your spending on a dashboard.</p>
+        <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+        <a class="link" href="https://github.com/Likithava22/SpendWise-Expense-Tracker" target="_blank" rel="noopener" data-cursor>View on GitHub</a>
+        <details class="case"><summary>Read case study</summary>
+          <h4>The problem</h4><p>Small daily expenses are easy to forget. SpendWise keeps them in one place so you can see where the money goes.</p>
+          <h4>What it does</h4><ul><li>Add, edit and delete expenses with categories and dates</li><li>Search by title and filter by category and date range</li><li>Export expenses to CSV</li><li>Dashboard with total spent, this month, budget left and daily average</li><li>Weekly, monthly and yearly reports, a monthly budget and recurring expenses</li></ul>
+        </details>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="sec award" id="achievements">
+  <div class="wrap award-in">
+    <svg class="ring-svg" viewBox="0 0 200 200" role="img" aria-label="Second place medal"><defs><linearGradient id="medal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient></defs><circle cx="100" cy="100" r="92" fill="none" stroke="var(--c1)" stroke-width="1"/><circle id="ringDraw" cx="100" cy="100" r="92" fill="none" stroke="var(--a1)" stroke-width="2" stroke-linecap="round" transform="rotate(-90 100 100)"/><circle cx="100" cy="100" r="76" fill="url(#medal)"/><circle cx="100" cy="100" r="66" fill="none" stroke="var(--on)" stroke-opacity=".35" stroke-dasharray="3 6"/><text x="100" y="116" text-anchor="middle" font-size="56" font-weight="800" fill="var(--on)" style="font-family:var(--display)">2nd</text></svg>
+    <div class="award-txt">
+      <h2 class="h2" data-split>My *achievements*</h2>
+      <p class="prize" data-split>Second Prize</p>
+      <ul class="meta" data-fade><li>Auravex Hackathon</li><li>9 October 2026</li><li>Excel Engineering College, Komarapalayam</li></ul>
+      <p class="prize-note" data-fade>For SkillBridge Nexus, built with my team.</p>
+    </div>
+    <figure class="award-cert reveal-img" data-cursor="view"><img src="assets/hackathon-certificate.jpg" alt="Certificate of Appreciation: Second Prize in the AURVEXX 2026 hackathon at Excel Engineering College, 9 October 2026" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="sec certs" id="certificates">
+  <div class="wrap">
+    <h2 class="h2" data-split>My *certificates*</h2>
+        <div class="cert-grid">
+      <figure class="cert" data-cursor="view"><div class="frame reveal-img"><div class="inner"><img src="assets/web-development-certificate.jpg" alt="Certificate of training completion in Web Development from ShikshaVertex, 10 Oct to 13 Nov 2026" loading="lazy"></div></div><figcaption>Web Development<small>ShikshaVertex · 10 Oct – 13 Nov 2026</small></figcaption></figure>
+      <figure class="cert" data-cursor="view"><div class="frame reveal-img"><div class="inner"><img src="assets/cloud-computing-certificate.jpg" alt="Certificate of training completion in Cloud Computing from ShikshaVertex, 12 Jul to 11 Aug 2026" loading="lazy"></div></div><figcaption>Cloud Computing<small>ShikshaVertex · 12 Jul – 11 Aug 2026</small></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec journey" id="journey">
+  <div class="wrap">
+    <h2 class="h2" data-split>Developer *journey*</h2>
+    <ol class="timeline"><div class="tl-line"><i class="tl-fill"></i></div>
+      <li class="tl-item" data-fade><time>Education</time><div class="tl-card"><h3>B.Tech Information Technology</h3><p>Vivekananda College of Engineering. Now in the 4th semester, graduating in 2029, CGPA 7.9.</p></div></li>
+      <li class="tl-item" data-fade><time>Jul – Aug 2026</time><div class="tl-card"><h3>Cloud Computing training</h3><p>Completed a training programme in Cloud Computing from ShikshaVertex.</p></div></li>
+      <li class="tl-item" data-fade><time>9 Oct 2026</time><div class="tl-card"><h3>Hackathon: Second Prize</h3><p>Built SkillBridge Nexus with my team and won Second Prize at the Auravex Hackathon.</p></div></li>
+      <li class="tl-item" data-fade><time>Oct – Nov 2026</time><div class="tl-card"><h3>Web Development training</h3><p>Completed Web Development training from ShikshaVertex (10 Oct to 13 Nov).</p></div></li>
+      <li class="tl-item" data-fade><time>Projects</time><div class="tl-card"><h3>Building real applications</h3><p>Women's Safety Route Planner, SkillBridge Nexus and the SpendWise Expense Tracker.</p></div></li>
+      <li class="tl-item" data-fade><time>Now</time><div class="tl-card"><h3>Preparing for internships</h3><p>Sharpening my full-stack skills and looking for a first internship.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec internship" id="internship">
+  <div class="wrap">
+    <h2 class="h2" data-split>Open to *internships*</h2>
+    <p class="lead" data-fade>I'm looking for a 1 to 3 month internship and I'm open to onsite, hybrid and remote opportunities across India.</p>
+    <ul class="tags big" data-fade><li>Frontend Developer Intern</li><li>Web Developer Intern</li><li>Full-Stack Developer Intern</li><li>Software Developer Intern</li></ul>
+    <div class="btns" data-fade><a href="#contact" class="btn btn-solid" data-cursor data-magnet>Contact Me</a><a href="assets/Likitha_Resume.pdf" download data-resume class="btn btn-line" data-cursor data-magnet>Download Resume</a></div>
+  </div>
+</section>
+
+<section class="sec contact" id="contact">
+  <div class="wrap grid2">
+    <div>
+      <h2 class="h2 big" data-split>Let's build *something.*</h2>
+      <ul class="contact-links" data-fade>
+        <li><a href="mailto:likitha3014@gmail.com" data-cursor>likitha3014@gmail.com</a> <button class="copy" id="copy" type="button" data-cursor>Copy</button></li>
+        <li><a href="https://github.com/Likithava22" target="_blank" rel="noopener" data-cursor>GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/likitha2208/" target="_blank" rel="noopener" data-cursor>LinkedIn</a></li>
+        <li><a href="assets/Likitha_Resume.pdf" download data-resume data-cursor>Download Resume</a></li>
+      </ul>
+    </div>
+    <form id="form" novalidate data-fade>
+      <label>Name<input name="name" required autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Subject<input name="subject" required></label>
+      <label>Message<textarea name="message" rows="4" required></textarea></label>
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-solid" type="submit" id="send" data-cursor>Send message</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <a href="#top" class="logo" data-cursor>LIKI</a>
+  <p>© <span id="year"></span> Liki. All rights reserved.</p>
+  <p class="soc"><a href="https://github.com/Likithava22" target="_blank" rel="noopener" data-cursor>GitHub</a><a href="https://www.linkedin.com/in/likitha2208/" target="_blank" rel="noopener" data-cursor>LinkedIn</a><a href="mailto:likitha3014@gmail.com" data-cursor>Email</a></p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
